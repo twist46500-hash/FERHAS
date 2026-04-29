@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ferhas Güvenlik Sistemleri Sipariş Paneli</title>
+<style>
+:root{
+  --bg:#06101f;--card:#101d31;--card2:#152641;--gold:#ffd166;--cyan:#38bdf8;
+  --green:#22c55e;--red:#ef4444;--text:#f8fafc;--muted:#b7c7da;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--text);
+  background:
+    radial-gradient(circle at top left,rgba(56,189,248,.24),transparent 35%),
+    radial-gradient(circle at top right,rgba(255,209,102,.18),transparent 34%),
+    linear-gradient(135deg,#020617,#07111f 60%,#02040a);
+}
+.header{
+  padding:28px 18px;text-align:center;background:rgba(2,6,23,.68);
+  border-bottom:1px solid rgba(255,255,255,.12);backdrop-filter:blur(12px)
+}
+.header h1{margin:0;font-size:34px;letter-spacing:.4px}
+.header span{color:var(--gold)}
+.header p{margin:8px 0 0;color:var(--muted)}
+.badge{display:inline-block;margin-top:12px;padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);font-weight:900;color:#eaf6ff}
+.wrap{max-width:1350px;margin:0 auto;padding:18px}
+.toolbar{
+  display:grid;grid-template-columns:1.4fr .7fr .9fr 0fr;gap:12px;margin-bottom:16px
+}
+input,select,button,textarea{
+  width:100%;padding:13px;border-radius:14px;border:1px solid rgba(255,255,255,.15);
+  background:#081426;color:white;outline:none;font-weight:800
+}
+button{cursor:pointer;border:0;background:linear-gradient(135deg,#0284c7,#10b981);font-weight:1000}
+button.gold{background:linear-gradient(135deg,#ffd166,#9a6500);color:#111}
+button.red{background:linear-gradient(135deg,#ef4444,#991b1b)}
+.main{display:grid;grid-template-columns:1fr 380px;gap:16px}
+.products{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px
+}
+.card{
+  background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.035));
+  border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:16px;
+  box-shadow:0 18px 50px rgba(0,0,0,.30)
+}
+.product h3{margin:0 0 6px;font-size:18px}
+.spec{color:var(--muted);font-size:13px;min-height:18px}
+.cat{display:inline-block;margin-top:10px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.25);color:#c7f2ff;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:900}
+.prices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.priceBox{background:rgba(0,0,0,.20);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:10px}
+.priceBox small{display:block;color:var(--muted);font-size:11px}
+.priceBox b{display:block;margin-top:4px;font-size:17px;color:var(--gold)}
+.qty{display:grid;grid-template-columns:85px 1fr;gap:8px;align-items:center}
+.side{position:sticky;top:12px;height:max-content}
+.side h2{margin:0 0 12px;color:var(--gold)}
+.cartItem{display:grid;grid-template-columns:1fr auto;gap:8px;border-bottom:1px solid rgba(255,255,255,.10);padding:10px 0}
+.cartItem b{font-size:14px}
+.cartItem small{color:var(--muted)}
+.total{font-size:32px;color:var(--gold);font-weight:1000;margin:14px 0}
+.formGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.note{margin-top:16px;background:rgba(239,68,68,.10);border:1px solid rgba(239,68,68,.28);border-radius:18px;padding:14px;line-height:1.5;color:#ffe4e6;font-weight:800}
+.admin{margin-top:16px}
+.admin summary{cursor:pointer;color:var(--gold);font-weight:1000;margin-bottom:10px}
+@media(max-width:1050px){.main{grid-template-columns:1fr}.products{grid-template-columns:repeat(2,1fr)}.side{position:relative}}
+@media(max-width:680px){.toolbar,.products,.formGrid{grid-template-columns:1fr}.header h1{font-size:25px}}
+@media print{.toolbar,.admin,button{display:none!important}body{background:white;color:#111}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header class="header">
+  <h1>📹 Ferhas <span>Güvenlik Sistemleri</span></h1>
+  <p>Profesyonel kamera sistemleri ürün listesi ve WhatsApp sipariş paneli.</p>
+  <div class="badge">FERHAS GÜVENLİK SİSTEMLERİ • WhatsApp Sipariş Hattı</div>
+</header>
+
+<div class="wrap">
+  <div class="toolbar">
+    <input id="search" placeholder="Ürün ara... Hikvision, Fury, harddisk, adaptör">
+    <select id="catFilter"><option value="Tümü">Tüm kategoriler</option></select>
+    <select id="packageSelect">
+      <option value="">Hazır paket seç</option>
+      <option value="fury4">4 Kameralı Fury AHD Paket</option>
+      <option value="hik4">4 Kameralı Hikvision AHD Paket</option>
+      <option value="fury8">8 Kameralı Fury AHD Paket</option>
+      <option value="hik8">8 Kameralı Hikvision AHD Paket</option>
+    </select>
+    <select id="profit" style="display:none"><option value="0">Net fiyat</option></select>
+  </div>
+
+  <div class="main">
+    <section>
+      <div id="products" class="products"></div>
+
+      <details class="admin card">
+        <summary>+ Yeni ürün ekle / internetten bulduğun ürünü listeye kat</summary>
+        <div class="formGrid">
+          <input id="newName" placeholder="Ürün adı">
+          <input id="newSpec" placeholder="Özellik / model">
+          <input id="newBase" type="number" placeholder="Alış fiyatı TL">
+          <input id="newCat" placeholder="Kategori">
+        </div>
+        <button class="gold" onclick="addNewProduct()">Ürünü Ekle</button>
+      </details>
+    </section>
+
+    <aside class="card side">
+      <h2>🛒 Sipariş Sepeti</h2>
+      <div id="cart"></div>
+      <div class="total" id="total">0 TL</div>
+
+      <div class="formGrid">
+        <input id="customer" placeholder="Müşteri adı">
+        <input id="phone" placeholder="Telefon">
+      </div>
+      <textarea id="address" placeholder="Adres / montaj notu" style="margin-top:8px;min-height:75px"></textarea>
+
+      <div class="formGrid">
+        <select id="payment">
+          <option>Ödeme: Nakit</option>
+          <option>Ödeme: Havale/EFT</option>
+          <option>Ödeme: Kredi Kartı</option>
+          <option>Ödeme: Görüşülecek</option>
+        </select>
+        <select id="installTime">
+          <option>Montaj: Uygun zamanda</option>
+          <option>Montaj: Bugün</option>
+          <option>Montaj: Yarın</option>
+          <option>Montaj: Hafta içi</option>
+          <option>Montaj: Hafta sonu</option>
+        </select>
+      </div>
+
+      <div class="formGrid">
+        <input id="discount" type="number" value="0" min="0" placeholder="İndirim TL">
+        <input id="extra" type="number" value="0" min="0" placeholder="Ek ücret TL">
+      </div>
+
+      <button class="gold" onclick="sendWhatsApp()">WhatsApp'a Yönlendir</button>
+      <button onclick="copyOrder()">Siparişi Kopyala</button>
+      <button onclick="printOffer()">Teklif Yazdır / PDF</button>
+      <button class="red" onclick="clearCart()">Sepeti Temizle</button>
+
+      <div class="note">
+        NOT: Fiyatlar teklif amaçlıdır. Elektrik düzensizliği, yüksek voltaj, sürekli açma-kapama ve kullanıcı hatası elektronik cihazlarda arızaya sebep olabilir.
+        <br><br>WhatsApp numarası sayfada görünmez; müşteri sadece sipariş butonuyla yönlendirilir.
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+let products = [
+{name:'Hikvision Kamera', spec:'2 MP AHD', base:1750, cat:'Kamera'},
+{name:'Hikvision IP Kamera', spec:'4 MP IP', base:4000, cat:'Kamera'},
+{name:'Fury Kamera', spec:'2 MP AHD', base:1250, cat:'Kamera'},
+{name:'Fury IP Kamera', spec:'4 MP IP', base:2750, cat:'Kamera'},
+{name:"4'lü Kayıt Cihazı", spec:'DVR/NVR', base:2600, cat:'Kayıt Cihazı'},
+{name:"8'li Kayıt Cihazı", spec:'DVR/NVR', base:4200, cat:'Kayıt Cihazı'},
+{name:'1 TB Harddisk', spec:'Kamera kayıt diski', base:4000, cat:'Harddisk'},
+{name:'2 TB Harddisk', spec:'Kamera kayıt diski', base:6950, cat:'Harddisk'},
+{name:'4 TB Harddisk', spec:'Kamera kayıt diski', base:9300, cat:'Harddisk'},
+{name:'12V Adaptör', spec:'5 Amper', base:300, cat:'Adaptör'},
+{name:'12V Adaptör', spec:'10 Amper', base:350, cat:'Adaptör'},
+{name:'12V Adaptör', spec:'15 Amper', base:400, cat:'Adaptör'},
+{name:'2+1 Kamera Kablosu', spec:'Metre fiyatı', base:9, cat:'Kablo'},
+{name:'Kablo Kanalı', spec:'Adet fiyatı', base:35, cat:'Kablo'},
+{name:'Kayıt Cihazı Dolabı', spec:'19 İnçlik', base:2000, cat:'Aksesuar'},
+{name:'Kayıt Cihazı Dolabı', spec:'22 İnçlik', base:3800, cat:'Aksesuar'},
+{name:'Monitör', spec:'19 İnç', base:2450, cat:'Monitör'},
+{name:'Monitör', spec:'22 İnç', base:3800, cat:'Monitör'},
+{name:'El İşçilik', spec:'Sabit montaj', base:4500, cat:'Hizmet'}
+];
+
+let cart = [];
+
+function tl(n){return Math.round(n).toLocaleString('tr-TR')+" TL"}
+function salePrice(base){return base;}
+
+function initCats(){
+  const cats=["Tümü",...new Set(products.map(p=>p.cat))];
+  catFilter.innerHTML=cats.map(c=>`<option value="${c}">${c}</option>`).join("");
+}
+
+function renderProducts(){
+  const q=search.value.toLowerCase();
+  const c=catFilter.value;
+  const filtered=products.filter(p=>
+    (c==="Tümü" || p.cat===c) &&
+    (p.name.toLowerCase().includes(q) || p.spec.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q))
+  );
+  productsEl.innerHTML=filtered.map((p,i)=>{
+    const realIndex=products.indexOf(p);
+    return `<div class="card product">
+      <h3>${p.name}</h3>
+      <div class="spec">${p.spec}</div>
+      <div class="cat">${p.cat}</div>
+      <div class="prices">
+        <div class="priceBox"><small>Alış</small><b>${tl(p.base)}</b></div>
+        <div class="priceBox"><small>Satış</small><b>${tl(salePrice(p.base))}</b></div>
+      </div>
+      <div class="qty">
+        <input id="qty_${realIndex}" type="number" min="1" value="1">
+        <button onclick="addToCart(${realIndex})">Sepete Ekle</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function addToCart(i){
+  const qty=+(document.getElementById("qty_"+i)?.value || 1);
+  const found=cart.find(x=>x.i===i);
+  if(found) found.qty += qty;
+  else cart.push({i,qty});
+  renderCart();
+}
+
+function cartSum(){
+  let sum=0;
+  cart.forEach(x=>{ const p=products[x.i]; sum += salePrice(p.base) * x.qty; });
+  const d=+(document.getElementById("discount")?.value||0);
+  const e=+(document.getElementById("extra")?.value||0);
+  return Math.max(0, sum - d + e);
+}
+
+function renderCart(){
+  if(cart.length===0){
+    cartEl.innerHTML='<div style="color:#b7c7da">Sepet boş.</div>';
+    totalEl.textContent="0 TL";
+    return;
+  }
+  let sum=0;
+  cartEl.innerHTML=cart.map((x,idx)=>{
+    const p=products[x.i], unit=salePrice(p.base), line=unit*x.qty; sum+=line;
+    return `<div class="cartItem">
+      <div><b>${p.name}</b><br><small>${p.spec} • ${x.qty} adet/metre x ${tl(unit)}</small></div>
+      <div><b>${tl(line)}</b><br><button style="padding:6px 8px;margin-top:4px" onclick="removeCart(${idx})">Sil</button></div>
+    </div>`;
+  }).join("");
+  const d=+(document.getElementById("discount")?.value||0);
+  const e=+(document.getElementById("extra")?.value||0);
+  if(d>0 || e>0){
+    cartEl.innerHTML += `<div class="cartItem"><div><b>İndirim / Ek ücret</b><br><small>İndirim: ${tl(d)} • Ek: ${tl(e)}</small></div><div><b>${tl(-d+e)}</b></div></div>`;
+  }
+  totalEl.textContent=tl(cartSum());
+}
+
+function removeCart(idx){cart.splice(idx,1);renderCart();}
+function clearCart(){cart=[];renderCart();}
+
+function orderText(){
+  let lines=[];
+  lines.push("FERHAS GÜVENLİK SİSTEMLERİ KAMERA SİPARİŞİ");
+  lines.push("Müşteri: "+(customer.value||"-"));
+  lines.push("Telefon: "+(phone.value||"-"));
+  lines.push("Adres/Not: "+(address.value||"-"));
+  lines.push(payment.value);
+  lines.push(installTime.value);
+  lines.push("");
+  let sum=0;
+  cart.forEach(x=>{
+    const p=products[x.i], unit=salePrice(p.base), line=unit*x.qty; sum+=line;
+    lines.push(`- ${p.name} (${p.spec}) x ${x.qty} = ${tl(line)}`);
+  });
+  const d=+(discount.value||0), e=+(extra.value||0);
+  if(d>0) lines.push("- İndirim: "+tl(d));
+  if(e>0) lines.push("- Ek ücret: "+tl(e));
+  lines.push("");
+  lines.push("TOPLAM: "+tl(cartSum()));
+  return lines.join("\n");
+}
+
+
+function findProduct(name, spec=""){
+  return products.findIndex(p => p.name.includes(name) && (spec==="" || p.spec.includes(spec)));
+}
+function addByName(name, spec, qty){
+  const i=findProduct(name, spec);
+  if(i>=0){
+    const found=cart.find(x=>x.i===i);
+    if(found) found.qty += qty; else cart.push({i, qty});
+  }
+}
+function loadPackage(type){
+  clearCart();
+  if(type==="fury4"){
+    addByName("Fury Kamera","2 MP",4);
+    addByName("4'lü Kayıt","",1);
+    addByName("1 TB","",1);
+    addByName("12V Adaptör","5 Amper",1);
+    addByName("2+1 Kamera","",50);
+    addByName("Kablo Kanalı","",10);
+    addByName("Monitör","19",1);
+    addByName("El İşçilik","",1);
+  }
+  if(type==="hik4"){
+    addByName("Hikvision Kamera","2 MP",4);
+    addByName("4'lü Kayıt","",1);
+    addByName("1 TB","",1);
+    addByName("12V Adaptör","5 Amper",1);
+    addByName("2+1 Kamera","",50);
+    addByName("Kablo Kanalı","",10);
+    addByName("Monitör","19",1);
+    addByName("El İşçilik","",1);
+  }
+  if(type==="fury8"){
+    addByName("Fury Kamera","2 MP",8);
+    addByName("8'li Kayıt","",1);
+    addByName("2 TB","",1);
+    addByName("12V Adaptör","10 Amper",1);
+    addByName("2+1 Kamera","",100);
+    addByName("Kablo Kanalı","",18);
+    addByName("Monitör","22",1);
+    addByName("El İşçilik","",1);
+  }
+  if(type==="hik8"){
+    addByName("Hikvision Kamera","2 MP",8);
+    addByName("8'li Kayıt","",1);
+    addByName("2 TB","",1);
+    addByName("12V Adaptör","10 Amper",1);
+    addByName("2+1 Kamera","",100);
+    addByName("Kablo Kanalı","",18);
+    addByName("Monitör","22",1);
+    addByName("El İşçilik","",1);
+  }
+  renderCart();
+}
+function printOffer(){ window.print(); }
+
+function sendWhatsApp(){
+  if(cart.length===0) return alert("Sepet boş.");
+  const url="https://wa.me/905530660946?text="+encodeURIComponent(orderText());
+  window.open(url,"_blank");
+}
+
+function copyOrder(){
+  navigator.clipboard.writeText(orderText()).then(()=>alert("Sipariş kopyalandı."));
+}
+
+function addNewProduct(){
+  const name=newName.value.trim(), spec=newSpec.value.trim(), base=+newBase.value, cat=newCat.value.trim()||"Diğer";
+  if(!name || !base) return alert("Ürün adı ve fiyat gir.");
+  products.push({name, spec, base, cat});
+  newName.value=newSpec.value=newBase.value=newCat.value="";
+  initCats(); renderProducts();
+}
+
+const productsEl=document.getElementById("products"), cartEl=document.getElementById("cart"), totalEl=document.getElementById("total");
+search.addEventListener("input",renderProducts);
+catFilter.addEventListener("change",renderProducts);
+profit.addEventListener("change",()=>{renderProducts();renderCart();});
+packageSelect.addEventListener("change",()=>{ if(packageSelect.value) loadPackage(packageSelect.value); });
+document.getElementById("discount").addEventListener("input",renderCart);
+document.getElementById("extra").addEventListener("input",renderCart);
+initCats(); renderProducts(); renderCart();
+</script>
+</body>
+</html>
